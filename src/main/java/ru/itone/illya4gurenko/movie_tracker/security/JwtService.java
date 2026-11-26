@@ -9,8 +9,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.util.Arrays;
-import java.util.Base64;
 import java.util.Date;
 
 @Service
@@ -32,6 +30,14 @@ public class JwtService {
                 .parseSignedClaims(token).getPayload();
     }
 
+    public String extractUsername(String token){
+        return extractAllClaims(token).getSubject();
+    }
+
+    public Date extractExpiration (String token){
+        return extractAllClaims(token).getExpiration();
+    }
+
     public String generateToken(String username) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + expiration);
@@ -40,7 +46,8 @@ public class JwtService {
     }
 
     public boolean isTokenValid(String token, UserDetails userDetails) {
-        return (!extractAllClaims(token).getExpiration().before(new Date()) &&
-                (userDetails.getUsername().equals(extractAllClaims(token).getSubject())));
+        Claims claims = extractAllClaims(token);
+        return (!claims.getExpiration().before(new Date()) &&
+                (userDetails.getUsername().equals(claims.getSubject())));
     }
 }
