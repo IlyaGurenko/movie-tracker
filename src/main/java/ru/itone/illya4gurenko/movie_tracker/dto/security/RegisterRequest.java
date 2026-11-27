@@ -1,4 +1,4 @@
-package ru.itone.illya4gurenko.movie_tracker.dto;
+package ru.itone.illya4gurenko.movie_tracker.dto.security;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

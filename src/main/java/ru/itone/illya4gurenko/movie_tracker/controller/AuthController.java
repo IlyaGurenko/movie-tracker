@@ -5,9 +5,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ru.itone.illya4gurenko.movie_tracker.dto.AuthResponse;
-import ru.itone.illya4gurenko.movie_tracker.dto.LoginRequest;
-import ru.itone.illya4gurenko.movie_tracker.dto.RegisterRequest;
+import ru.itone.illya4gurenko.movie_tracker.dto.security.AuthResponse;
+import ru.itone.illya4gurenko.movie_tracker.dto.security.LoginRequest;
+import ru.itone.illya4gurenko.movie_tracker.dto.security.RegisterRequest;
 import ru.itone.illya4gurenko.movie_tracker.service.AuthService;
 
 @RestController
