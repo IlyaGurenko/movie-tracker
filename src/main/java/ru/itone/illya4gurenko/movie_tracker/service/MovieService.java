@@ -28,10 +28,16 @@ public class MovieService {
     private final UserRepository userRepository;
     private final MovieRepository movieRepository;
 
-    @Cacheable(value = "movies", key = "#username + ':' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' + #pageable.sort")
+    @Cacheable(value = "movies", key = "#username + ':' + (#genre ?: 'all') + ':' + (#minRating ?: 'all') + ':' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' +#pageable.sort")
     @Transactional(readOnly = true)
-    public PageResponse<MovieResponse> getAllMovies(String username, Pageable pageable){
-        Page<Movie> moviePage =  movieRepository.findAllByUserId(findUserByUsername(username).getId(), pageable);
+    public PageResponse<MovieResponse> getAllMovies(String username, String genre, Integer minRating, Pageable pageable){
+        if(genre != null && !genre.isBlank()){
+            genre = genre.trim().toLowerCase();
+        }
+        else{
+            genre = null;
+        }
+        Page<Movie> moviePage =  movieRepository.findAllByFilters(findUserByUsername(username).getId(), genre, minRating, pageable);
         return new PageResponse<MovieResponse>(
                 moviePage.getContent().stream().map(this::mapMovieToMovieResponse).collect(Collectors.toCollection(ArrayList::new)),
                 pageable.getPageNumber(),
