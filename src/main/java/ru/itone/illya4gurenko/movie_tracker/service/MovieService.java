@@ -10,6 +10,7 @@ import ru.itone.illya4gurenko.movie_tracker.dto.movie.MovieRequest;
 import ru.itone.illya4gurenko.movie_tracker.dto.movie.MovieResponse;
 import ru.itone.illya4gurenko.movie_tracker.entity.Movie;
 import ru.itone.illya4gurenko.movie_tracker.entity.User;
+import ru.itone.illya4gurenko.movie_tracker.exception.MovieNotFoundException;
 import ru.itone.illya4gurenko.movie_tracker.repository.MovieRepository;
 import ru.itone.illya4gurenko.movie_tracker.repository.UserRepository;
 
@@ -48,7 +49,7 @@ public class MovieService {
     @Transactional
     public MovieResponse updateMovie(Long id, MovieRequest request, String username){
         User user = findUserByUsername(username);
-        Movie movie = movieRepository.findByIdAndUserId(id, user.getId()).orElseThrow(() -> new IllegalArgumentException("фильм не найден"));
+        Movie movie = movieRepository.findByIdAndUserId(id, user.getId()).orElseThrow(() -> new MovieNotFoundException("фильм не найден"));
         movie.setTitle(request.title());
         movie.setGenre(request.genre());
         movie.setReleaseYear(request.releaseYear());
@@ -61,10 +62,9 @@ public class MovieService {
     @Transactional
     public void deleteMovie(Long id, String username){
         User user = findUserByUsername(username);
-        Movie movie = movieRepository.findByIdAndUserId(id, user.getId()).orElseThrow(() -> new IllegalArgumentException("фильм не найден"));
+        Movie movie = movieRepository.findByIdAndUserId(id, user.getId()).orElseThrow(() -> new MovieNotFoundException("фильм не найден"));
         movieRepository.delete(movie);
     }
-
 
     private User findUserByUsername(String username){
         return userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
