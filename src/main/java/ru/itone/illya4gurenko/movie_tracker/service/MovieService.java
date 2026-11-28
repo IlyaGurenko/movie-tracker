@@ -13,7 +13,9 @@ import ru.itone.illya4gurenko.movie_tracker.entity.User;
 import ru.itone.illya4gurenko.movie_tracker.repository.MovieRepository;
 import ru.itone.illya4gurenko.movie_tracker.repository.UserRepository;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +28,7 @@ public class MovieService {
     @Transactional(readOnly = true)
     public List<MovieResponse> getAllMovies(String username){
         List<Movie> movies =  movieRepository.findAllByUserId(findUserByUsername(username).getId());
-        return movies.stream().map(this::mapMovieToMovieResponse).toList();
+        return movies.stream().map(this::mapMovieToMovieResponse).collect(Collectors.toCollection(ArrayList::new));
     }
 
     @CacheEvict(value = "movies", key = "#username")

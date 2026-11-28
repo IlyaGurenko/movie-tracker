@@ -1,0 +1,71 @@
+### регистрация: 201 + jwt/ 400 + пользователь уже существует
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "test2user",
+  "password": "111111111"
+}
+
+> {%
+    client.test("регистрация прошла успешно", function() {
+        client.assert(response.status === 201, "ожидался статус 201, получен: " + response.status);
+    });
+    if (response.body.token) {
+        client.global.set("auth_token", response.body.token);
+    }
+%}
+
+### получить фильмы без токена: 403
+GET http://localhost:8080/api/movies
+
+### добавить невалидный фильм: 400
+POST http://localhost:8080/api/movies
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "genre": "",
+  "releaseYear": 1999,
+  "rating": 4,
+  "review": ""
+}
+
+### добавить валидный фильм: 201
+POST http://localhost:8080/api/movies
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "title": "new adventure",
+  "genre": "comedy",
+  "releaseYear": 1999,
+  "rating": 4,
+  "review": "very nice"
+}
+
+### получить фильмы с токеном в заголовке:
+GET http://localhost:8080/api/movies
+Authorization: Bearer {{auth_token}}
+
+### обновить фильм: 200
+PUT http://localhost:8080/api/movies/1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "title": "new adventure",
+  "genre": "comedy",
+  "releaseYear": 2022,
+  "rating": 4,
+  "review": "very nice"
+}
+
+### удалить фильм: 204
+DELETE http://localhost:8080/api/movies/1
+Authorization: Bearer {{auth_token}}
+
+### логаут: 204
+POST http://localhost:8080/api/auth/logout
+Authorization: Bearer {{auth_token}}
