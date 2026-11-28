@@ -37,8 +37,8 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(@RequestHeader("Authorization") String authHeader){
-        authService.logout(authHeader);
+    public ResponseEntity<Void> logout(@RequestHeader("Authorization") String authHeader, @RequestBody(required = false) RefreshRequest request){
+        authService.logout(authHeader, request);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

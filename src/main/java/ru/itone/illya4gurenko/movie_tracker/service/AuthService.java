@@ -58,11 +58,14 @@ public class AuthService {
         return new AuthResponse(jwtService.generateToken(username), refreshTokenService.createRefreshToken(username));
     }
 
-    public void logout(String authHeader) {
+    public void logout(String authHeader,  RefreshRequest request) {
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             long ttlMillis = jwtService.extractExpiration(token).getTime() - System.currentTimeMillis();
             tokenBlacklistService.blacklistToken(token, ttlMillis);
+        }
+        if(request != null && request.refreshToken() != null && !request.refreshToken().isBlank()){
+            refreshTokenService.deleteRefreshToken(request.refreshToken());
         }
     }
 }

@@ -3,6 +3,7 @@ package ru.itone.illya4gurenko.movie_tracker.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -41,6 +42,14 @@ public class MovieService {
 
     }
 
+    @Cacheable(value = "movie", key = "#id + ':' + #username")
+    @Transactional(readOnly = true)
+    public MovieResponse getMovieById(Long id, String username){
+        User user = findUserByUsername(username);
+        Movie movie = movieRepository.findByIdAndUserId(id, user.getId()).orElseThrow(() -> new MovieNotFoundException("фильм не найден"));
+        return mapMovieToMovieResponse(movie);
+    }
+
     @CacheEvict(value = "movies", allEntries = true)
     @Transactional
     public MovieResponse addMovie(MovieRequest request, String username){
@@ -54,7 +63,10 @@ public class MovieService {
         return mapMovieToMovieResponse(movieRepository.save(movie));
     }
 
-    @CacheEvict(value = "movies", allEntries = true)
+    @Caching(evict = {
+            @CacheEvict(value = "movies", allEntries = true),
+            @CacheEvict(value = "movie", key = "#id + ':' + #username")
+    })
     @Transactional
     public MovieResponse updateMovie(Long id, MovieRequest request, String username){
         User user = findUserByUsername(username);
@@ -67,7 +79,10 @@ public class MovieService {
         return mapMovieToMovieResponse(movieRepository.save(movie));
     }
 
-    @CacheEvict(value = "movies", allEntries = true)
+    @Caching(evict = {
+            @CacheEvict(value = "movies", allEntries = true),
+            @CacheEvict(value = "movie", key = "#id + ':' + #username")
+    })
     @Transactional
     public void deleteMovie(Long id, String username){
         User user = findUserByUsername(username);

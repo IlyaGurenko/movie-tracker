@@ -21,8 +21,13 @@ public class MovieController {
     private final MovieService movieService;
 
     @GetMapping()
-    public  ResponseEntity<PageResponse<MovieResponse>> getAllMovie(Authentication authentication, @PageableDefault(size = 10) Pageable pageable){
+    public ResponseEntity<PageResponse<MovieResponse>> getAllMovie(Authentication authentication, @PageableDefault(size = 10) Pageable pageable){
         return ResponseEntity.status(HttpStatus.OK).body(movieService.getAllMovies(authentication.getName(), pageable));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<MovieResponse> getMovieById(@PathVariable Long id, Authentication authentication){
+        return ResponseEntity.status(HttpStatus.OK).body(movieService.getMovieById(id, authentication.getName()));
     }
 
     @PostMapping()
