@@ -9,6 +9,9 @@ import org.springframework.data.redis.serializer.RedisSerializer;
 
 import java.time.Duration;
 
+/**
+ * Конфиг redis
+ */
 @Configuration
 @EnableCaching
 public class RedisConfig {

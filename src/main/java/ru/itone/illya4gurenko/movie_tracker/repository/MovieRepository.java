@@ -5,10 +5,15 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 import ru.itone.illya4gurenko.movie_tracker.entity.Movie;
 
 import java.util.Optional;
 
+/**
+ * Интерфейс обращения к таблице movies
+ */
+@Repository
 public interface MovieRepository extends JpaRepository<Movie, Long> {
     Page<Movie> findAllByUserId(Long userId, Pageable pageable);
     Optional<Movie> findByIdAndUserId( Long id, Long userId);

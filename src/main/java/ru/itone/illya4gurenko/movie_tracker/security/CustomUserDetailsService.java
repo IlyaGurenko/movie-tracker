@@ -8,14 +8,14 @@ import org.springframework.stereotype.Service;
 import ru.itone.illya4gurenko.movie_tracker.entity.User;
 import ru.itone.illya4gurenko.movie_tracker.repository.UserRepository;
 
-import java.util.Optional;
-
+/**
+ * Сервис генерации пользователя
+ */
 @Service
 @RequiredArgsConstructor
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final UserRepository userRepository;
-
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -26,7 +26,5 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .password(user.getPassword())
                 .authorities(user.getRole().name())
                 .build();
-
-
     }
 }

@@ -13,6 +13,9 @@ import ru.itone.illya4gurenko.movie_tracker.dto.movie.MovieResponse;
 import ru.itone.illya4gurenko.movie_tracker.dto.movie.PageResponse;
 import ru.itone.illya4gurenko.movie_tracker.service.MovieService;
 
+/**
+ * Контроллер crud-операций с фильмами
+ */
 @RestController
 @RequestMapping("/api/movies")
 @RequiredArgsConstructor

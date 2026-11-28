@@ -5,7 +5,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
+/**
+ * Сущность пользователя
+ */
 @Entity
 @Table(name = "users")
 @AllArgsConstructor

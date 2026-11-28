@@ -13,6 +13,9 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Глобальный обработчик ошибок контроллеров
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

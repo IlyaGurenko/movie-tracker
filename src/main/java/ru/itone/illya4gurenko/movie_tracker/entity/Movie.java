@@ -6,6 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Сущность фильма
+ */
 @Entity
 @Table(name = "movies")
 @AllArgsConstructor

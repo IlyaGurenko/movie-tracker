@@ -6,6 +6,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Сервис черного списка токенов
+ */
 @Service
 @RequiredArgsConstructor
 public class TokenBlacklistService {

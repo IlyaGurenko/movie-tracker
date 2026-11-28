@@ -16,6 +16,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+/**
+ * Фильтр токена
+ */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -37,6 +40,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String jwt = authHeader.substring(7);
 
         if(tokenBlacklistService.isTokenBlacklisted(jwt)){
+            log.warn("токен в черном списке");
             filterChain.doFilter(request, response);
             return;
         }
@@ -54,7 +58,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             }
         } catch (JwtException e) {
-            log.error("не удалось авторизоваться");
+            log.warn("невалидный токен");
         }
 
         filterChain.doFilter(request, response);

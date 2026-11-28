@@ -11,6 +11,9 @@ import ru.itone.illya4gurenko.movie_tracker.dto.security.RefreshRequest;
 import ru.itone.illya4gurenko.movie_tracker.dto.security.RegisterRequest;
 import ru.itone.illya4gurenko.movie_tracker.service.AuthService;
 
+/**
+ * Контроллер аутентификации пользователя
+ */
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor

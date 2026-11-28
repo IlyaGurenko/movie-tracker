@@ -1,6 +1,7 @@
 package ru.itone.illya4gurenko.movie_tracker.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
@@ -21,13 +22,20 @@ import ru.itone.illya4gurenko.movie_tracker.repository.UserRepository;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
+/**
+ * Сервис crud-операций с фильмами
+ */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class MovieService {
 
     private final UserRepository userRepository;
     private final MovieRepository movieRepository;
 
+    /**
+     * Метод получения всех фильмов с пагинацией и опциональными фильтрами
+     */
     @Cacheable(value = "movies", key = "#username + ':' + (#genre ?: 'all') + ':' + (#minRating ?: 'all') + ':' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' +#pageable.sort")
     @Transactional(readOnly = true)
     public PageResponse<MovieResponse> getAllMovies(String username, String genre, Integer minRating, Pageable pageable){
@@ -38,6 +46,7 @@ public class MovieService {
             genre = null;
         }
         Page<Movie> moviePage =  movieRepository.findAllByFilters(findUserByUsername(username).getId(), genre, minRating, pageable);
+        log.debug("получены фильмы, всего: {}", moviePage.getTotalElements());
         return new PageResponse<MovieResponse>(
                 moviePage.getContent().stream().map(this::mapMovieToMovieResponse).collect(Collectors.toCollection(ArrayList::new)),
                 pageable.getPageNumber(),
@@ -48,14 +57,21 @@ public class MovieService {
 
     }
 
+    /**
+     * Метод получения фильма по id
+     */
     @Cacheable(value = "movie", key = "#id + ':' + #username")
     @Transactional(readOnly = true)
     public MovieResponse getMovieById(Long id, String username){
         User user = findUserByUsername(username);
         Movie movie = movieRepository.findByIdAndUserId(id, user.getId()).orElseThrow(() -> new MovieNotFoundException("фильм не найден"));
+        log.debug("получен фильм c id: {}", id);
         return mapMovieToMovieResponse(movie);
     }
 
+    /**
+     * Метод добавления фильма
+     */
     @CacheEvict(value = "movies", allEntries = true)
     @Transactional
     public MovieResponse addMovie(MovieRequest request, String username){
@@ -66,9 +82,13 @@ public class MovieService {
         movie.setRating(request.rating());
         movie.setReview(request.review());
         movie.setUser(findUserByUsername(username));
+        log.info("фильм : {} добавлен", request.title());
         return mapMovieToMovieResponse(movieRepository.save(movie));
     }
 
+    /**
+     * Метод обновления фильма
+     */
     @Caching(evict = {
             @CacheEvict(value = "movies", allEntries = true),
             @CacheEvict(value = "movie", key = "#id + ':' + #username")
@@ -82,9 +102,13 @@ public class MovieService {
         movie.setReleaseYear(request.releaseYear());
         movie.setRating(request.rating());
         movie.setReview(request.review());
+        log.info("фильм с id: {} обновлен", id);
         return mapMovieToMovieResponse(movieRepository.save(movie));
     }
 
+    /**
+     * Метод удаления фильма
+     */
     @Caching(evict = {
             @CacheEvict(value = "movies", allEntries = true),
             @CacheEvict(value = "movie", key = "#id + ':' + #username")
@@ -94,6 +118,7 @@ public class MovieService {
         User user = findUserByUsername(username);
         Movie movie = movieRepository.findByIdAndUserId(id, user.getId()).orElseThrow(() -> new MovieNotFoundException("фильм не найден"));
         movieRepository.delete(movie);
+        log.info("фильм с id: {} удален", id);
     }
 
     private User findUserByUsername(String username){
