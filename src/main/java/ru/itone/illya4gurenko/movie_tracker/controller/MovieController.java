@@ -2,15 +2,16 @@ package ru.itone.illya4gurenko.movie_tracker.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import ru.itone.illya4gurenko.movie_tracker.dto.movie.MovieRequest;
 import ru.itone.illya4gurenko.movie_tracker.dto.movie.MovieResponse;
+import ru.itone.illya4gurenko.movie_tracker.dto.movie.PageResponse;
 import ru.itone.illya4gurenko.movie_tracker.service.MovieService;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/movies")
@@ -20,8 +21,8 @@ public class MovieController {
     private final MovieService movieService;
 
     @GetMapping()
-    public ResponseEntity<List<MovieResponse>> getAllMovie(Authentication authentication){
-        return ResponseEntity.status(HttpStatus.OK).body(movieService.getAllMovies(authentication.getName()));
+    public  ResponseEntity<PageResponse<MovieResponse>> getAllMovie(Authentication authentication, @PageableDefault(size = 10) Pageable pageable){
+        return ResponseEntity.status(HttpStatus.OK).body(movieService.getAllMovies(authentication.getName(), pageable));
     }
 
     @PostMapping()

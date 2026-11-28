@@ -18,8 +18,8 @@ spring:
 
   data:
     redis:
-      host: localhost
-      port: 6379
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
 
   cache:
     redis:
@@ -27,7 +27,7 @@ spring:
     type: redis
 
 jwt:
-  secret: "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh"
+  secret: "${JWT_SECRET:YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh}"
   expiration: 600000
   refresh-expiration: 604800000
 

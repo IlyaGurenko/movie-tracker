@@ -3,11 +3,14 @@ package ru.itone.illya4gurenko.movie_tracker.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.itone.illya4gurenko.movie_tracker.dto.movie.MovieRequest;
 import ru.itone.illya4gurenko.movie_tracker.dto.movie.MovieResponse;
+import ru.itone.illya4gurenko.movie_tracker.dto.movie.PageResponse;
 import ru.itone.illya4gurenko.movie_tracker.entity.Movie;
 import ru.itone.illya4gurenko.movie_tracker.entity.User;
 import ru.itone.illya4gurenko.movie_tracker.exception.MovieNotFoundException;
@@ -15,7 +18,6 @@ import ru.itone.illya4gurenko.movie_tracker.repository.MovieRepository;
 import ru.itone.illya4gurenko.movie_tracker.repository.UserRepository;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,14 +27,21 @@ public class MovieService {
     private final UserRepository userRepository;
     private final MovieRepository movieRepository;
 
-    @Cacheable(value = "movies", key = "#username")
+    @Cacheable(value = "movies", key = "#username + ':' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' + #pageable.sort")
     @Transactional(readOnly = true)
-    public List<MovieResponse> getAllMovies(String username){
-        List<Movie> movies =  movieRepository.findAllByUserId(findUserByUsername(username).getId());
-        return movies.stream().map(this::mapMovieToMovieResponse).collect(Collectors.toCollection(ArrayList::new));
+    public PageResponse<MovieResponse> getAllMovies(String username, Pageable pageable){
+        Page<Movie> moviePage =  movieRepository.findAllByUserId(findUserByUsername(username).getId(), pageable);
+        return new PageResponse<MovieResponse>(
+                moviePage.getContent().stream().map(this::mapMovieToMovieResponse).collect(Collectors.toCollection(ArrayList::new)),
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                moviePage.getTotalElements(),
+                moviePage.getTotalPages(),
+                moviePage.isLast());
+
     }
 
-    @CacheEvict(value = "movies", key = "#username")
+    @CacheEvict(value = "movies", allEntries = true)
     @Transactional
     public MovieResponse addMovie(MovieRequest request, String username){
         Movie movie = new Movie();
@@ -45,7 +54,7 @@ public class MovieService {
         return mapMovieToMovieResponse(movieRepository.save(movie));
     }
 
-    @CacheEvict(value = "movies", key = "#username")
+    @CacheEvict(value = "movies", allEntries = true)
     @Transactional
     public MovieResponse updateMovie(Long id, MovieRequest request, String username){
         User user = findUserByUsername(username);
@@ -58,7 +67,7 @@ public class MovieService {
         return mapMovieToMovieResponse(movieRepository.save(movie));
     }
 
-    @CacheEvict(value = "movies", key = "#username")
+    @CacheEvict(value = "movies", allEntries = true)
     @Transactional
     public void deleteMovie(Long id, String username){
         User user = findUserByUsername(username);
