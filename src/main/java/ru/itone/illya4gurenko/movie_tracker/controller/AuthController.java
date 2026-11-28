@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.itone.illya4gurenko.movie_tracker.dto.security.AuthResponse;
 import ru.itone.illya4gurenko.movie_tracker.dto.security.LoginRequest;
+import ru.itone.illya4gurenko.movie_tracker.dto.security.RefreshRequest;
 import ru.itone.illya4gurenko.movie_tracker.dto.security.RegisterRequest;
 import ru.itone.illya4gurenko.movie_tracker.service.AuthService;
 
@@ -26,6 +27,12 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request){
         AuthResponse response = authService.login(request);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody RefreshRequest request){
+        AuthResponse response = authService.refresh(request);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 

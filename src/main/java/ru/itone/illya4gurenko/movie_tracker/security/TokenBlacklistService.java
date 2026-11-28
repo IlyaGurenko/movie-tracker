@@ -14,8 +14,7 @@ public class TokenBlacklistService {
 
     public void blacklistToken(String token, long ttlMillis){
         if(ttlMillis > 0){
-            redisTemplate.opsForValue().set("blacklist:" + token, "revoked",
-                    ttlMillis, TimeUnit.MILLISECONDS);
+            redisTemplate.opsForValue().set("blacklist:" + token, "revoked", ttlMillis, TimeUnit.MILLISECONDS);
         }
     }
 

@@ -11,8 +11,10 @@ Content-Type: application/json
     client.test("регистрация прошла успешно", function() {
         client.assert(response.status === 201, "ожидался статус 201, получен: " + response.status);
     });
-    if (response.body.token) {
-        client.global.set("auth_token", response.body.token);
+    if (response.body.accessToken &&  response.body.refreshToken) {
+        client.global.set("access_token", response.body.accessToken);
+        client.global.set("refresh_token", response.body.refreshToken);
+
     }
 %}
 
@@ -21,7 +23,7 @@ GET http://localhost:8080/api/movies
 
 ### добавить невалидный фильм: 400
 POST http://localhost:8080/api/movies
-Authorization: Bearer {{auth_token}}
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -34,7 +36,7 @@ Content-Type: application/json
 
 ### добавить валидный фильм: 201
 POST http://localhost:8080/api/movies
-Authorization: Bearer {{auth_token}}
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -47,11 +49,11 @@ Content-Type: application/json
 
 ### получить фильмы с токеном в заголовке:
 GET http://localhost:8080/api/movies
-Authorization: Bearer {{auth_token}}
+Authorization: Bearer {{accessToken}}
 
 ### обновить фильм: 200
 PUT http://localhost:8080/api/movies/1
-Authorization: Bearer {{auth_token}}
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -64,8 +66,8 @@ Content-Type: application/json
 
 ### удалить фильм: 204
 DELETE http://localhost:8080/api/movies/1
-Authorization: Bearer {{auth_token}}
+Authorization: Bearer {{accessToken}}
 
 ### логаут: 204
 POST http://localhost:8080/api/auth/logout
-Authorization: Bearer {{auth_token}}
+Authorization: Bearer {{accessToken}}

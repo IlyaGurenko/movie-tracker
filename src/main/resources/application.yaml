@@ -29,5 +29,6 @@ spring:
 jwt:
   secret: "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh"
   expiration: 600000
+  refresh-expiration: 604800000
 
 
