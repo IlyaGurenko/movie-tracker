@@ -9,7 +9,7 @@ import lombok.Setter;
  * Сущность пользователя
  */
 @Entity
-@Table(name = "users")
+@Table(name = "users", schema = "movie_tracker")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter

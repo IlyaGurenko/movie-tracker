@@ -1,12 +1,15 @@
-spring.datasource:
-  url: jdbc:h2:mem:testdb
-  driver-class-name: org.h2.Driver
-  username: sa
-  password:
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  cache:
+    type: none
+  jpa:
+    hibernate:
+      ddl-auto: validate
 jwt:
   secret: YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh
   expiration: 600000
   refresh-expiration: 604800000
-
-spring.cache.type: none
-spring.jpa.hibernate.ddl-auto: create-drop
