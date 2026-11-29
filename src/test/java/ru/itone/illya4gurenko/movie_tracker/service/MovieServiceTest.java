@@ -38,6 +38,9 @@ public class MovieServiceTest {
     @InjectMocks
     private MovieService movieService;
 
+    @Mock
+    private MovieCacheVersionService movieCacheVersionService;
+
     @Test
     void getAllMovies_shouldNormalizeGenreAndReturnPage() {
         User user = new User(15L, "ilya", "123123123", Role.ROLE_USER);

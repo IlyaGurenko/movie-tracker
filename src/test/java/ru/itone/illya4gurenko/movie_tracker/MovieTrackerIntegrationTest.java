@@ -12,6 +12,7 @@ import ru.itone.illya4gurenko.movie_tracker.dto.security.AuthResponse;
 import ru.itone.illya4gurenko.movie_tracker.dto.security.RegisterRequest;
 import ru.itone.illya4gurenko.movie_tracker.security.RefreshTokenService;
 import ru.itone.illya4gurenko.movie_tracker.security.TokenBlacklistService;
+import ru.itone.illya4gurenko.movie_tracker.service.MovieCacheVersionService;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.mockito.Mockito.when;
@@ -35,6 +36,9 @@ public class MovieTrackerIntegrationTest {
 
     @MockitoBean
     private RefreshTokenService refreshTokenService;
+
+    @MockitoBean
+    private MovieCacheVersionService movieCacheVersionService;
 
     @Test
     void getMoviesWithoutToken_shouldReturn401() throws Exception {

@@ -1,10 +1,14 @@
 import type {
+  ActuatorHealth,
+  ActuatorMetricDetail,
+  ActuatorMetricsList,
   AuthCredentials,
   AuthTokens,
   Movie,
   MoviePage,
   MoviePayload,
   MovieQuery,
+  UserRole,
 } from './types';
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '');
@@ -13,6 +17,7 @@ const STORAGE_KEYS = {
   accessToken: 'movie_tracker_access_token',
   refreshToken: 'movie_tracker_refresh_token',
   username: 'movie_tracker_username',
+  role: 'movie_tracker_role',
 } as const;
 
 export class ApiError extends Error {
@@ -27,17 +32,30 @@ export class ApiError extends Error {
   }
 }
 
-export function getStoredSession(): { accessToken: string | null; refreshToken: string | null; username: string | null } {
+export function getStoredSession(): {
+  accessToken: string | null;
+  refreshToken: string | null;
+  username: string | null;
+  role: UserRole | null;
+} {
+  const storedRole = localStorage.getItem(STORAGE_KEYS.role);
+  const role: UserRole | null =
+    storedRole === 'ROLE_ADMIN' || storedRole === 'ROLE_USER' ? storedRole : null;
+
   return {
     accessToken: localStorage.getItem(STORAGE_KEYS.accessToken),
     refreshToken: localStorage.getItem(STORAGE_KEYS.refreshToken),
     username: localStorage.getItem(STORAGE_KEYS.username),
+    role,
   };
 }
 
 export function saveSession(tokens: AuthTokens, username?: string): void {
   localStorage.setItem(STORAGE_KEYS.accessToken, tokens.accessToken);
   localStorage.setItem(STORAGE_KEYS.refreshToken, tokens.refreshToken);
+  if (tokens.role) {
+    localStorage.setItem(STORAGE_KEYS.role, tokens.role);
+  }
   if (username !== undefined) {
     localStorage.setItem(STORAGE_KEYS.username, username);
   }
@@ -47,6 +65,7 @@ export function clearSession(): void {
   localStorage.removeItem(STORAGE_KEYS.accessToken);
   localStorage.removeItem(STORAGE_KEYS.refreshToken);
   localStorage.removeItem(STORAGE_KEYS.username);
+  localStorage.removeItem(STORAGE_KEYS.role);
 }
 
 let onSessionExpired: (() => void) | null = null;
@@ -219,5 +238,21 @@ export const api = {
     return request<void>(`/api/movies/${id}`, {
       method: 'DELETE',
     });
+  },
+
+  async getActuatorHealth(): Promise<ActuatorHealth> {
+    return request<ActuatorHealth>('/actuator/health');
+  },
+
+  async getActuatorInfo(): Promise<Record<string, unknown>> {
+    return request<Record<string, unknown>>('/actuator/info');
+  },
+
+  async getActuatorMetrics(): Promise<ActuatorMetricsList> {
+    return request<ActuatorMetricsList>('/actuator/metrics');
+  },
+
+  async getActuatorMetricDetail(metricName: string): Promise<ActuatorMetricDetail> {
+    return request<ActuatorMetricDetail>(`/actuator/metrics/${encodeURIComponent(metricName)}`);
   },
 };

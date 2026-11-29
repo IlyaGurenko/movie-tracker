@@ -30,10 +30,12 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics
   endpoint:
     health:
       show-details: always
 
-
+admin:
+  login: admin
+  password: admin123
 

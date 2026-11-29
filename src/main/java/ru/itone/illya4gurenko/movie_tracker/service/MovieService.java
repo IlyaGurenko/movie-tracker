@@ -32,11 +32,12 @@ public class MovieService {
 
     private final UserRepository userRepository;
     private final MovieRepository movieRepository;
+    private final MovieCacheVersionService movieCacheVersionService;
 
     /**
      * Метод получения всех фильмов с пагинацией и опциональными фильтрами
      */
-    @Cacheable(value = "movies", key = "#username + ':' + (#genre ?: 'all') + ':' + (#minRating ?: 'all') + ':' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' +#pageable.sort")
+    @Cacheable(value = "movies", key = "#username + ':' + (#genre ?: 'all') + ':' + (#minRating ?: 'all') + ':' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' +#pageable.sort + ':v' + @movieCacheVersionService.getVersion(#username)")
     @Transactional(readOnly = true)
     public PageResponse<MovieResponse> getAllMovies(String username, String genre, Integer minRating, Pageable pageable){
         if(genre != null && !genre.isBlank()){
@@ -72,7 +73,6 @@ public class MovieService {
     /**
      * Метод добавления фильма
      */
-    @CacheEvict(value = "movies", allEntries = true)
     @Transactional
     public MovieResponse addMovie(MovieRequest request, String username){
         Movie movie = new Movie();
@@ -83,16 +83,15 @@ public class MovieService {
         movie.setReview(request.review());
         movie.setUser(findUserByUsername(username));
         log.info("фильм : {} добавлен", request.title());
-        return mapMovieToMovieResponse(movieRepository.save(movie));
+        MovieResponse movieResponse = mapMovieToMovieResponse(movieRepository.save(movie));
+        movieCacheVersionService.incrementVersion(username);
+        return movieResponse;
     }
 
     /**
      * Метод обновления фильма
      */
-    @Caching(evict = {
-            @CacheEvict(value = "movies", allEntries = true),
-            @CacheEvict(value = "movie", key = "#id + ':' + #username")
-    })
+    @CacheEvict(value = "movie", key = "#id + ':' + #username")
     @Transactional
     public MovieResponse updateMovie(Long id, MovieRequest request, String username){
         User user = findUserByUsername(username);
@@ -103,21 +102,21 @@ public class MovieService {
         movie.setRating(request.rating());
         movie.setReview(request.review());
         log.info("фильм с id: {} обновлен", id);
-        return mapMovieToMovieResponse(movieRepository.save(movie));
+        MovieResponse movieResponse = mapMovieToMovieResponse(movieRepository.save(movie));
+        movieCacheVersionService.incrementVersion(username);
+        return movieResponse;
     }
 
     /**
      * Метод удаления фильма
      */
-    @Caching(evict = {
-            @CacheEvict(value = "movies", allEntries = true),
-            @CacheEvict(value = "movie", key = "#id + ':' + #username")
-    })
+    @CacheEvict(value = "movie", key = "#id + ':' + #username")
     @Transactional
     public void deleteMovie(Long id, String username){
         User user = findUserByUsername(username);
         Movie movie = movieRepository.findByIdAndUserId(id, user.getId()).orElseThrow(() -> new MovieNotFoundException("фильм не найден"));
         movieRepository.delete(movie);
+        movieCacheVersionService.incrementVersion(username);
         log.info("фильм с id: {} удален", id);
     }
 

@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError, api } from '../api';
+import type { UserRole } from '../types';
 
 interface AuthFormProps {
-  onSuccess: (username: string) => void;
+  onSuccess: (username: string, role: UserRole) => void;
 }
 
 type AuthMode = 'login' | 'register';
@@ -35,12 +36,11 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
 
     setLoading(true);
     try {
-      if (mode === 'login') {
-        await api.login({ username: trimmedUsername, password });
-      } else {
-        await api.register({ username: trimmedUsername, password });
-      }
-      onSuccess(trimmedUsername);
+      const tokens =
+        mode === 'login'
+          ? await api.login({ username: trimmedUsername, password })
+          : await api.register({ username: trimmedUsername, password });
+      onSuccess(trimmedUsername, tokens.role);
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);

@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import ru.itone.illya4gurenko.movie_tracker.dto.security.AuthResponse;
 import ru.itone.illya4gurenko.movie_tracker.dto.security.RefreshRequest;
 import ru.itone.illya4gurenko.movie_tracker.dto.security.RegisterRequest;
+import ru.itone.illya4gurenko.movie_tracker.entity.Role;
 import ru.itone.illya4gurenko.movie_tracker.entity.User;
 import ru.itone.illya4gurenko.movie_tracker.exception.UserAlreadyExistsException;
 import ru.itone.illya4gurenko.movie_tracker.repository.UserRepository;
@@ -81,10 +82,12 @@ public class AuthServiceTest {
     @Test
     void refresh_success() {
         RefreshRequest request = new RefreshRequest("old");
+        User user = new User(15L, "ilya", "123123123", Role.ROLE_USER);
 
         when(refreshTokenService.getUsernameByToken(request.refreshToken())).thenReturn(Optional.of("ilya"));
         when(jwtService.generateToken("ilya")).thenReturn("access");
         when(refreshTokenService.createRefreshToken("ilya")).thenReturn("refresh");
+        when(userRepository.findByUsername("ilya")).thenReturn(Optional.of(user));
 
         AuthResponse response = authService.refresh(request);
 

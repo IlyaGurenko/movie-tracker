@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import ru.itone.illya4gurenko.movie_tracker.dto.security.AuthResponse;
@@ -18,6 +19,8 @@ import ru.itone.illya4gurenko.movie_tracker.repository.UserRepository;
 import ru.itone.illya4gurenko.movie_tracker.security.JwtService;
 import ru.itone.illya4gurenko.movie_tracker.security.RefreshTokenService;
 import ru.itone.illya4gurenko.movie_tracker.security.TokenBlacklistService;
+
+import java.util.Optional;
 
 /**
  * Сервис аутентификации
@@ -51,7 +54,7 @@ public class AuthService {
         userRepository.save(newUser);
         log.info("пользователь: {} сохранен с id: {}", newUser.getUsername(), newUser.getId());
 
-        return new AuthResponse(jwtService.generateToken(request.username()), refreshTokenService.createRefreshToken(request.username()));
+        return new AuthResponse(jwtService.generateToken(request.username()), refreshTokenService.createRefreshToken(request.username()), newUser.getRole().name());
     }
 
     /**
@@ -61,7 +64,8 @@ public class AuthService {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.username(), request.password()));
         log.info("пользователь: {} залогинился", request.username());
-        return new AuthResponse(jwtService.generateToken(request.username()), refreshTokenService.createRefreshToken(request.username()));
+        User user =  userRepository.findByUsername(request.username()).orElseThrow(() -> new UsernameNotFoundException(request.username()));
+        return new AuthResponse(jwtService.generateToken(request.username()), refreshTokenService.createRefreshToken(request.username()), user.getRole().name());
     }
 
     /**
@@ -72,7 +76,8 @@ public class AuthService {
                 .orElseThrow(() -> new BadCredentialsException("недействительный refresh токен"));
         refreshTokenService.deleteRefreshToken(request.refreshToken());
         log.info("токен пользователя: {} обновлен", username);
-        return new AuthResponse(jwtService.generateToken(username), refreshTokenService.createRefreshToken(username));
+        User user =  userRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
+        return new AuthResponse(jwtService.generateToken(username), refreshTokenService.createRefreshToken(username), user.getRole().name());
     }
 
     /**

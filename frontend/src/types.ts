@@ -1,6 +1,9 @@
+export type UserRole = 'ROLE_USER' | 'ROLE_ADMIN';
+
 export interface AuthTokens {
   accessToken: string;
   refreshToken: string;
+  role: UserRole;
 }
 
 export interface AuthCredentials {
@@ -40,4 +43,30 @@ export interface MovieQuery {
   sort?: string;
   genre?: string;
   minRating?: string;
+}
+
+export interface ActuatorHealthComponent {
+  status: string;
+  details?: Record<string, unknown>;
+}
+
+export interface ActuatorHealth {
+  status: string;
+  components?: Record<string, ActuatorHealthComponent>;
+}
+
+export interface ActuatorMetricsList {
+  names: string[];
+}
+
+export interface ActuatorMeasurement {
+  statistic: string;
+  value: number;
+}
+
+export interface ActuatorMetricDetail {
+  name: string;
+  description?: string;
+  baseUnit?: string;
+  measurements: ActuatorMeasurement[];
 }
